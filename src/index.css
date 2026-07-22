@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-100: #FDE8ED; /* Pastel dreamy pink */
+  --color-brand-200: #F8B4C9;
+  --color-brand-300: #F38CB5;
+  --color-brand-base: #E84D8A;
+  --color-brand-500: #C21C5E;
+
+  --color-gold-200: #FFF3C4;
+  --color-gold-300: #FFE16E;
+  --color-gold-400: #F2C94C; /* Golden key color */
+
+  --color-bg-primary: #FFF9FA; /* Dreamy white */
+  --color-bg-secondary: #FEF0F5; /* Soft pastel pink */
+
+  --font-heading: 'Playfair Display', serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-script: 'Dancing Script', cursive;
+}
+
+@layer base {
+  body {
+    @apply bg-bg-primary text-gray-800 m-0 p-0 font-sans tracking-wide;
+  }
+}
+
+/* Base resets */
+* {
+  box-sizing: border-box;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-brand-200);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand-300);
+}
