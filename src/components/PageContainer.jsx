@@ -1,22 +1,30 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import AmbientEasterEgg from './AmbientEasterEgg';
 
-// Subtle glowing orbs for dark ambient vibes
 const AmbientLightOrbs = ({ count = 3 }) => {
-  const orbs = Array.from({ length: count }, (_, i) => ({
-    id: i,
-    size: Math.random() * 200 + 150,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    duration: Math.random() * 20 + 20,
-    delay: Math.random() * 5,
-    opacity: Math.random() * 0.15 + 0.05
-  }));
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  if (isMobile) return null;
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 mix-blend-screen">
-      {orbs.map((orb) => (
+      {Array.from({ length: count }, (_, i) => ({
+        id: i,
+        size: Math.random() * 200 + 150,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        duration: Math.random() * 20 + 20,
+        delay: Math.random() * 5,
+        opacity: Math.random() * 0.15 + 0.05
+      })).map((orb) => (
         <motion.div
           key={orb.id}
           className="absolute rounded-full blur-[80px]"
@@ -32,19 +40,13 @@ const AmbientLightOrbs = ({ count = 3 }) => {
             x: [`${Math.random() * 20 - 10}%`, `${Math.random() * -20 + 10}%`, `${Math.random() * 20 - 10}%`],
             y: [`${Math.random() * 20 - 10}%`, `${Math.random() * 20 - 10}%`, `${Math.random() * -20 + 10}%`],
           }}
-          transition={{
-            duration: orb.duration,
-            repeat: Infinity,
-            repeatType: "reverse",
-            ease: "easeInOut"
-          }}
+          transition={{ duration: orb.duration, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
         />
       ))}
     </div>
   );
 };
 
-// Dark ambient backgrounds mapped by page types
 const getBackgroundStyles = (theme) => {
   switch (theme) {
     case 'home': return { bg: "bg-gradient-to-br from-[#0B0C10] via-[#151821] to-[#0D1117]", border: "border-gray-800", starsColor: "text-amber-500/30", shadow: "shadow-black/80", orbs: 3 };
@@ -57,22 +59,21 @@ const getBackgroundStyles = (theme) => {
   }
 };
 
-// Cinematic ambient transitions
 const variants = {
   cinematicFade: {
-    initial: { opacity: 0, scale: 0.98, filter: "blur(10px)" },
-    animate: { opacity: 1, scale: 1, filter: "blur(0px)" },
-    exit: { opacity: 0, scale: 1.02, filter: "blur(10px)" }
+    initial: { opacity: 0, filter: "blur(5px)" },
+    animate: { opacity: 1, filter: "blur(0px)" },
+    exit: { opacity: 0, filter: "blur(5px)" }
   },
   slowDrift: {
-    initial: { y: 20, opacity: 0, filter: "blur(5px)" },
-    animate: { y: 0, opacity: 1, filter: "blur(0px)" },
-    exit: { y: -20, opacity: 0, filter: "blur(5px)" }
+    initial: { y: 10, opacity: 0 },
+    animate: { y: 0, opacity: 1 },
+    exit: { y: -10, opacity: 0 }
   },
   mysticReveal: {
-    initial: { opacity: 0, rotateX: 10, filter: "blur(8px)" },
-    animate: { opacity: 1, rotateX: 0, filter: "blur(0px)" },
-    exit: { opacity: 0, rotateX: -10, filter: "blur(8px)" }
+    initial: { opacity: 0, filter: "blur(4px)" },
+    animate: { opacity: 1, filter: "blur(0px)" },
+    exit: { opacity: 0, filter: "blur(4px)" }
   }
 };
 
@@ -80,7 +81,6 @@ export default function PageContainer({ children, className = "", theme = "defau
   const styles = getBackgroundStyles(theme);
   const selectedVariant = variants[animationType] || variants.cinematicFade;
 
-  // Configure subtle Easter Eggs per page theme
   const getAmbientEggParameters = () => {
     switch(theme) {
       case 'home': return { icon: '★', msg: 'Made specially for my favorite person.', pos: 'top-8 left-8 text-amber-500/30' };
@@ -100,32 +100,18 @@ export default function PageContainer({ children, className = "", theme = "defau
       initial="initial"
       animate="animate"
       exit="exit"
-      transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-      className={`relative min-h-[92vh] flex flex-col justify-between items-center p-6 md:p-12 overflow-hidden ${styles.bg} rounded-3xl border ${styles.border} shadow-2xl ${styles.shadow} max-w-4xl w-full mx-auto self-center select-none text-gray-200 ${className}`}
+      transition={{ duration: 0.8, ease: "easeInOut" }}
+      className={`relative min-h-[92vh] flex flex-col justify-between items-center p-6 lg:p-12 overflow-hidden ${styles.bg} rounded-3xl border ${styles.border} shadow-2xl ${styles.shadow} max-w-4xl w-full mx-auto self-center select-none text-gray-200 ${className}`}
     >
       <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10 pointer-events-none mix-blend-overlay"></div>
-
       {styles.orbs > 0 && <AmbientLightOrbs count={styles.orbs} />}
 
-      {/* Scattered Ambient Icons (Interactive clicks!) */}
       {egg && (
-        <AmbientEasterEgg
-          message={egg.msg}
-          className={`absolute cursor-pointer z-50 animate-pulse hover:text-amber-400 transition-colors ${egg.pos}`}
-        >
+        <AmbientEasterEgg message={egg.msg} className={`absolute cursor-pointer z-50 animate-pulse hover:text-amber-400 transition-colors ${egg.pos}`}>
           {egg.icon}
         </AmbientEasterEgg>
       )}
-
-      {/* Subtle ambient stars */}
-      <span className={`absolute top-10 left-10 ${styles.starsColor} animate-pulse pointer-events-none text-xs blur-[1px]`}>✦</span>
-      <span className={`absolute top-20 right-14 ${styles.starsColor} animate-pulse pointer-events-none text-sm blur-[1px]`} style={{ animationDuration: '4s' }}>★</span>
-      <span className={`absolute bottom-24 left-16 ${styles.starsColor} animate-pulse pointer-events-none text-[10px]`} style={{ animationDuration: '6s' }}>✦</span>
-      <span className={`absolute bottom-12 right-20 ${styles.starsColor} animate-pulse pointer-events-none text-sm`} style={{ animationDuration: '5s' }}>✦</span>
-
-      <div className="w-full flex-grow flex flex-col justify-center items-center z-10">
-        {children}
-      </div>
+      <div className="w-full flex-grow flex flex-col justify-center items-center z-10">{children}</div>
     </motion.div>
   );
 }
